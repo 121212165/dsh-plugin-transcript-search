@@ -26,19 +26,19 @@ export interface Config {
     snippetLimit: number;
     snippetWidth: number;
 }
-export declare const Config: Schema<Schemastery.ObjectS<{
-    enabled: Schema<boolean, boolean>;
-    dataDir: Schema<string, string>;
-    sessionLimit: Schema<number, number>;
-    snippetLimit: Schema<number, number>;
-    snippetWidth: Schema<number, number>;
-}>, Schemastery.ObjectT<{
-    enabled: Schema<boolean, boolean>;
-    dataDir: Schema<string, string>;
-    sessionLimit: Schema<number, number>;
-    snippetLimit: Schema<number, number>;
-    snippetWidth: Schema<number, number>;
-}>>;
+export declare const Config: Schema<Schemastery.ObjectS<NoInfer<{
+    enabled: Schema<boolean, boolean, "defined">;
+    dataDir: Schema<string, string, "defined">;
+    sessionLimit: Schema<number, number, "defined">;
+    snippetLimit: Schema<number, number, "defined">;
+    snippetWidth: Schema<number, number, "defined">;
+}>>, Schemastery.ObjectT<NoInfer<{
+    enabled: Schema<boolean, boolean, "defined">;
+    dataDir: Schema<string, string, "defined">;
+    sessionLimit: Schema<number, number, "defined">;
+    snippetLimit: Schema<number, number, "defined">;
+    snippetWidth: Schema<number, number, "defined">;
+}>>, "plain">;
 export declare function expandHome(dir: string): string;
 export declare function readAllLines(dataDir: string, cache?: Map<string, MonthCache>): {
     records: TranscriptLine[];
