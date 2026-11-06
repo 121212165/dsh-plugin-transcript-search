@@ -2,7 +2,7 @@
  * Wire-level (assembly layer) tests for transcript-search: mount the real
  * apply() against a scripted cordis context, seed a real JSONL sidecar store
  * in a temp dir (same contract dsh-plugin-transcript writes), and drive /find
- * and the session_search tool against it — including the corrupt-line and
+ * and the transcript_search tool against it — including the corrupt-line and
  * unreadable-file degrade accounting. No network anywhere.
  * Template: dsh-plugin-quota/test/harness.ts (style: dsh-plugin-tool-trace/test/wire.test.ts).
  * @module test/wire
@@ -66,10 +66,10 @@ function seedStore(dataDir: string, alpha: string, beta: string): void {
   writeFileSync(join(dataDir, 'notes.txt'), 'ignored-by-name\n', 'utf8');
 }
 
-test('mount registers /find and the session_search tool with its surface; disabled mounts nothing', () => {
+test('mount registers /find and the transcript_search tool with its surface; disabled mounts nothing', () => {
   const { commands, tools } = mount();
   assert.deepEqual(commands.map((command) => command.name), ['find']);
-  assert.deepEqual(tools.map((tool) => tool.name), ['session_search']);
+  assert.deepEqual(tools.map((tool) => tool.name), ['transcript_search']);
   const tool = tools[0]!;
   assert.equal(typeof tool.execute, 'function');
   assert.deepEqual(tool.output.render({}, 'value'), [{ type: 'text', text: 'value' }]);
@@ -128,7 +128,7 @@ test('sessionLimit and snippetLimit truncate what /find shows', () => {
   assert.ok(result.text.includes('第二条'), 'the kept sample is the newest');
 });
 
-test('session_search validates args locally, searches the store, and renders cards without touching /find suffixes', async () => {
+test('transcript_search validates args locally, searches the store, and renders cards without touching /find suffixes', async () => {
   const { tools, dataDir } = mount();
   seedStore(dataDir, 'session-alpha', 'session-beta');
   const tool = tools[0]!;

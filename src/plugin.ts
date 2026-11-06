@@ -113,7 +113,7 @@ export function apply(ctx: Context, config: Config): void {
 
   ctx.tools.register(
     defineTool({
-      name: 'session_search',
+      name: 'transcript_search',
       description: '在历史会话归档里全文搜索。用户问"之前那次对话说过什么"时用。多关键词是与关系。',
       parameters: {
         query: { type: 'string', required: true, description: '空格分隔的多个关键词' },

@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-transcript-search",
   "version": "0.1.0",
-  "description": "dsh plugin: full-text search across archived session transcripts (reads dsh-plugin-transcript JSONL sidecars), via /find and the session_search tool.",
+  "description": "dsh plugin: full-text search across archived session transcripts (reads dsh-plugin-transcript JSONL sidecars), via /find and the transcript_search tool.",
   "type": "module",
   "license": "MIT",
   "main": "./lib/index.js",
@@ -36,7 +36,7 @@
     "catalog": {
       "category": "会话与知识库",
       "blurb": "跨会话全文搜索，与 transcript 的 JSONL 契约互通",
-      "entries": "`/find` `session_search`"
+      "entries": "`/find` `transcript_search`"
     }
   },
   "engines": {
