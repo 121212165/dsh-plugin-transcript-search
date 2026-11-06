@@ -38,10 +38,7 @@ DeepSeek Harness (dsh) 插件：在归档的会话转录里做跨会话全文搜
 dsh plugin --profile web add github:121212165/dsh-plugin-transcript-search
 ```
 
-② 把本仓库根目录 `cordis.patch.yml` 的内容**并进** `$DSH_HOME/profiles/web/cordis.patch.yml`。
-该文件默认是 `[]`，所以要么整份替换，要么把 insert 条目并进同一个数组；**不要直接追加**——
-追加会形成两个 YAML 文档，启动即报
-`failed to parse overlay ... end of the stream or a document separator is expected`（本机实测踩过）。
+② 检查 profile 的 `dsh.profile.bundles`：已包含本包时无需再插入 `cordis.patch.yml` 的 insert，否则会重复挂载。需要覆盖配置时按 `id: transcript-search` 写完整 config；仅未通过 bundle 挂载时才使用上面的 insert 示例。
 
 ③ 重启 dsh。配置层与 client 半都要重启才生效（客户端按 boot 时算出的内容 rev 下发，硬刷新浏览器没用）。
 
