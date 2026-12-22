@@ -36,6 +36,14 @@ export function matches(line: TranscriptLine, terms: string[]): boolean {
   return terms.every((term) => haystack.includes(term));
 }
 
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogate(code: number): boolean {
+  return code >= 0xdc00 && code <= 0xdfff;
+}
+
 export function snippetAround(text: string, terms: string[], width: number): string {
   if (text.length <= width) return text.replace(/\s+/g, ' ');
   const folded = text.toLowerCase();
@@ -48,8 +56,11 @@ export function snippetAround(text: string, terms: string[], width: number): str
     }
   }
   if (center === -1) center = 0;
-  const start = Math.max(0, center - Math.floor(width / 2));
-  const end = Math.min(text.length, start + width);
+  let start = Math.max(0, center - Math.floor(width / 2));
+  let end = Math.min(text.length, start + width);
+  // Never cut a UTF-16 surrogate pair in half at either clip boundary.
+  if (start > 0 && isLowSurrogate(text.charCodeAt(start))) start--;
+  if (end > start && end < text.length && isHighSurrogate(text.charCodeAt(end - 1))) end++;
   const clip = `${start > 0 ? '…' : ''}${text.slice(start, end).replace(/\s+/g, ' ')}${end < text.length ? '…' : ''}`;
   return clip;
 }
@@ -86,9 +97,11 @@ export function search(lines: TranscriptLine[], rawQuery: string, options: { ses
   return { query: terms, sessions, totalHits: sessions.reduce((total, session) => total + session.hits, 0) };
 }
 
-/** ids all share the 'session-' prefix; showing it wastes 8 of 8 chars. */
+/** ids all share the 'session-' prefix; showing it wastes 8 of 8 chars. The
+ * tail is what distinguishes DSH session ids that share a long batch prefix. */
 export function shortSessionId(sessionId: string): string {
-  return sessionId.replace(/^session-/, '').slice(0, 8);
+  const id = sessionId.replace(/^session-/, '');
+  return id.length > 8 ? `…${id.slice(-8)}` : id;
 }
 
 const KIND_LABEL: Record<TranscriptLine['kind'], string> = { user: '👤', assistant: '🤖', tool: '🔧', system: 'ℹ️' };

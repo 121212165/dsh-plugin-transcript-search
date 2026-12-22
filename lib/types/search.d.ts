@@ -29,7 +29,8 @@ export declare function search(lines: TranscriptLine[], rawQuery: string, option
     snippetLimit?: number;
     snippetWidth?: number;
 }): SearchResult;
-/** ids all share the 'session-' prefix; showing it wastes 8 of 8 chars. */
+/** ids all share the 'session-' prefix; showing it wastes 8 of 8 chars. The
+ * tail is what distinguishes DSH session ids that share a long batch prefix. */
 export declare function shortSessionId(sessionId: string): string;
 export declare function renderResult(result: SearchResult): string;
 //# sourceMappingURL=search.d.ts.map
