@@ -36,6 +36,7 @@ export function parseRecordLine(line: string): TranscriptLine | null {
   if (value.kind !== 'user' && value.kind !== 'assistant' && value.kind !== 'tool' && value.kind !== 'system') return null;
   if (typeof value.text !== 'string') return null;
   if (value.who !== undefined && typeof value.who !== 'string') return null;
+  if (value.turn !== undefined && (typeof value.turn !== 'number' || !Number.isFinite(value.turn))) return null;
   return value as unknown as TranscriptLine;
 }
 

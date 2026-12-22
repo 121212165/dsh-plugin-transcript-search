@@ -47,23 +47,35 @@ export const Config = Schema.object({
 });
 
 export function expandHome(dir: string): string {
-  return dir.startsWith('~') ? join(homedir(), dir.slice(1)) : dir;
+  if (dir === '~') return homedir();
+  if (dir.startsWith('~/') || dir.startsWith('~\\')) return join(homedir(), dir.slice(2));
+  return dir;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function skippedNote(skipped: number): string {
+  return skipped > 0 ? `\n⚠ ${skipped} 条损坏行/不可读文件被跳过` : '';
 }
 
 export function readAllLines(dataDir: string, cache?: Map<string, MonthCache>): { records: TranscriptLine[]; skipped: number } {
   const records: TranscriptLine[] = [];
   let skipped = 0;
   if (!existsSync(dataDir)) return { records, skipped };
+  if (!statSync(dataDir).isDirectory()) throw new Error(`dataDir 不是目录: ${dataDir}`);
   for (const name of readdirSync(dataDir).filter(validName).sort()) {
     const file = join(dataDir, name);
     try {
       let month: MonthCache;
-      let stat: { mtimeMs: number; size: number } | null = null;
+      let stat: { mtimeMs: number; size: number; isFile(): boolean } | null = null;
       try {
         stat = statSync(file);
       } catch {
         // unreadable stats (permissions): parse deaf below
       }
+      if (stat && !stat.isFile()) continue; // month-named directories are not sidecar files
       const cached = cache?.get(file);
       if (cache && stat && cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
         month = cached;
@@ -104,10 +116,16 @@ export function apply(ctx: Context, config: Config): void {
     handler: ({ rawInput }) => {
       const query = String(rawInput ?? '').trim();
       if (!query) return { kind: 'error', text: '给点关键词，例如 /find 台账 预算' };
-      const all = readAllLines(dataDir, monthCache);
-      if (!all.records.length) return { kind: 'error', text: `还没有归档转录（${dataDir}）。先装 dsh-plugin-transcript 积累数据。` };
-      const suffix = all.skipped > 0 ? `\n⚠ ${all.skipped} 条损坏行/不可读文件被跳过` : '';
-      return { kind: 'success', text: renderResult(search(all.records, query, options)) + suffix };
+      let all: { records: TranscriptLine[]; skipped: number };
+      try {
+        all = readAllLines(dataDir, monthCache);
+      } catch (error) {
+        return { kind: 'error', text: `读取转录归档失败（dataDir: ${dataDir}）：${errorMessage(error)}` };
+      }
+      if (!all.records.length) {
+        return { kind: 'error', text: `还没有归档转录（${dataDir}）。先装 dsh-plugin-transcript 积累数据。${skippedNote(all.skipped)}` };
+      }
+      return { kind: 'success', text: renderResult(search(all.records, query, options)) + skippedNote(all.skipped) };
     },
   });
 
@@ -130,7 +148,12 @@ export function apply(ctx: Context, config: Config): void {
         rawInput: value,
       }),
       async execute(args) {
-        const all = readAllLines(dataDir, monthCache);
+        let all: { records: TranscriptLine[]; skipped: number };
+        try {
+          all = readAllLines(dataDir, monthCache);
+        } catch (error) {
+          return `读取转录归档失败（dataDir: ${dataDir}）：${errorMessage(error)}`;
+        }
         const result = search(all.records, args.query, options);
         return renderResult(result);
       },
